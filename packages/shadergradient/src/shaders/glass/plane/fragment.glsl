@@ -14,9 +14,6 @@ uniform float metalness;
 uniform float opacity;
 
 // transmission is already defined by Three.js when TRANSMISSION is enabled
-#ifdef REFLECTIVITY
-uniform float reflectivity;
-#endif
 #ifdef CLEARCOAT
 uniform float clearcoat;
 uniform float clearcoatRoughness;
@@ -48,6 +45,7 @@ varying vec3 vBitangent;
 #include <bumpmap_pars_fragment>
 #include <clearcoat_pars_fragment>
 #include <clipping_planes_pars_fragment>
+#include <cube_uv_reflection_fragment>
 #include <envmap_common_pars_fragment>
 #include <envmap_pars_fragment>
 #include <envmap_physical_pars_fragment>
@@ -77,8 +75,8 @@ varying vec2 vUv;
 varying vec3 vPosition;
 varying vec3 vNormal;
 varying vec3 vGlassWorldPos;
-varying vec3 vReflect;
-varying vec3 vRefract;
+varying vec3 vGlassReflect;
+varying vec3 vGlassRefract;
 
 // Fresnel calculation
 float fresnel(vec3 viewDirection, vec3 normal, float power) {
@@ -136,7 +134,7 @@ void main() {
   
   // Reflection
   #ifdef ENVMAP_TYPE_CUBE
-  vec3 reflectionColor = textureCube(envMap, vReflect).rgb * envMapIntensity;
+  vec3 reflectionColor = textureCube(envMap, vGlassReflect).rgb * envMapIntensity;
   #else
   vec3 reflectionColor = vec3(0.5);
   #endif
@@ -147,7 +145,7 @@ void main() {
   if (uChromaticAberration > 0.0) {
     refractionColor = chromaticRefraction(-viewDirection, worldNormal, uRefraction, uChromaticAberration);
   } else {
-    refractionColor = textureCube(envMap, vRefract).rgb;
+    refractionColor = textureCube(envMap, vGlassRefract).rgb;
   }
   refractionColor *= envMapIntensity;
   #else

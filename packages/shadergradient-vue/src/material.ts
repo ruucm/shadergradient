@@ -3,6 +3,7 @@ import {
   DoubleSide,
   LinearSRGBColorSpace,
   MeshPhysicalMaterial,
+  ShaderChunk,
   Vector2,
   Vector3,
 } from 'three'
@@ -64,6 +65,10 @@ function compatibleShader(source: string) {
       'linearToRelativeLuminance(',
       'shaderGradientLuminance('
     )}`
+  }
+  // three.js 0.187 dropped this chunk: its environment maps no longer need it
+  if (!('cube_uv_reflection_fragment' in ShaderChunk)) {
+    source = source.replace('#include <cube_uv_reflection_fragment>', '')
   }
   return source.replace(
     /#include <(?:uv2_pars_vertex|uv2_vertex|uv2_pars_fragment|encodings_fragment)>/g,

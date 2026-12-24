@@ -24,8 +24,8 @@ varying vec2 vUv;
 varying vec3 vPosition;
 varying vec3 vNormal;
 varying vec3 vGlassWorldPos;
-varying vec3 vReflect;
-varying vec3 vRefract;
+varying vec3 vGlassReflect;
+varying vec3 vGlassRefract;
 varying float vDistortion;
 
 uniform float uTime;
@@ -182,12 +182,12 @@ void main() {
   vec3 viewVector = normalize(cameraPosition - worldPosition.xyz);
   
   // Reflection vector
-  vReflect = reflect(-viewVector, worldNormal);
+  vGlassReflect = reflect(-viewVector, worldNormal);
   
   // Refraction vector with index of refraction for glass (1.5)
   // For sphere, adjust IOR based on curvature
   float ior = 1.5 + sin(theta * 2.0 + time) * 0.1;
-  vRefract = refract(-viewVector, worldNormal, 1.0 / ior);
+  vGlassRefract = refract(-viewVector, worldNormal, 1.0 / ior);
   
   #include <fog_vertex>
   #include <shadowmap_vertex>

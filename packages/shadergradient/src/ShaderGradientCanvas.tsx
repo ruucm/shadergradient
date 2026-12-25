@@ -84,5 +84,9 @@ function useShaderChunkFix() {
     THREE.ShaderChunk['uv2_vertex'] = ``
     THREE.ShaderChunk['uv2_pars_fragment'] = ``
     THREE.ShaderChunk['encodings_fragment'] = ``
+    // three.js 0.187 dropped this chunk: its environment maps no longer need it
+    if (!('cube_uv_reflection_fragment' in THREE.ShaderChunk)) {
+      Object.assign(THREE.ShaderChunk, { cube_uv_reflection_fragment: `` })
+    }
   }, [])
 }

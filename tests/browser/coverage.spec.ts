@@ -2,6 +2,19 @@ import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 import { PNG } from 'pngjs'
 
+// a small gradient as environment, so no test downloads a real one
+const hdr = Buffer.concat([
+  Buffer.from('#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y 32 +X 64\n'),
+  Buffer.from(
+    Array.from({ length: 32 * 64 }, (_, i) => [
+      64 + (i % 64) * 2,
+      64 + Math.floor(i / 64) * 4,
+      128,
+      129,
+    ]).flat()
+  ),
+])
+
 async function update(page: Page, props: Record<string, unknown>, count = 1) {
   await page.evaluate(
     async ({ props, count }) => {
@@ -51,12 +64,6 @@ test('HDR loading, failure fallback and texture disposal', async ({
 }, info) => {
   test.skip(info.project.name !== 'vue-library')
   const requests: string[] = []
-  const hdr = Buffer.concat([
-    Buffer.from('#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y 2 +X 2\n'),
-    Buffer.from([
-      128, 64, 32, 129, 32, 128, 64, 129, 64, 32, 128, 129, 128, 128, 128, 129,
-    ]),
-  ])
   await page.route('**/hdr/*.hdr', async (route) => {
     requests.push(new URL(route.request().url()).pathname)
     await route.fulfill(
@@ -97,6 +104,51 @@ test('HDR loading, failure fallback and texture disposal', async ({
     .toBeGreaterThan(0)
   await expect(page.locator('canvas')).toBeVisible()
   expect(requests).toEqual(['/hdr/city.hdr', '/hdr/dawn.hdr'])
+})
+
+test('every shader and geometry compiles with environment lighting', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'vue-library')
+  test.setTimeout(180000)
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+  await page.route('**/hdr/*.hdr', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/octet-stream',
+      body: hdr,
+    })
+  )
+  await page.goto('/coverage.html')
+  const canvas = page.locator('canvas').first()
+  await expect(canvas).toBeVisible()
+  const loaded = page.waitForResponse('**/hdr/city.hdr')
+  await update(page, { lightType: 'env', envPreset: 'city' })
+  await loaded
+  for (const shader of ['defaults', 'positionMix', 'cosmic', 'glass']) {
+    for (const type of ['plane', 'waterPlane', 'sphere']) {
+      await update(page, { shader, type, cameraZoom: 8 })
+      await expect
+        .poll(
+          async () => {
+            const image = PNG.sync.read(await canvas.screenshot())
+            const colors = new Set<string>()
+            for (let offset = 0; offset < image.data.length; offset += 400)
+              colors.add(
+                image.data.subarray(offset, offset + 3).toString('hex')
+              )
+            return colors.size
+          },
+          { message: `${shader}/${type} renders pixels` }
+        )
+        .toBeGreaterThan(20)
+      expect(errors, `${shader}/${type}`).toEqual([])
+    }
+  }
 })
 
 test('shader geometry matrix, query, camera, multiple canvases and disposal', async ({

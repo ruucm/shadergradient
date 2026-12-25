@@ -14,9 +14,6 @@ uniform float metalness;
 uniform float opacity;
 
 // transmission is already defined by Three.js when TRANSMISSION is enabled
-#ifdef REFLECTIVITY
-uniform float reflectivity;
-#endif
 #ifdef CLEARCOAT
 uniform float clearcoat;
 uniform float clearcoatRoughness;
@@ -48,6 +45,7 @@ varying vec3 vBitangent;
 #include <bumpmap_pars_fragment>
 #include <clearcoat_pars_fragment>
 #include <clipping_planes_pars_fragment>
+#include <cube_uv_reflection_fragment>
 #include <envmap_common_pars_fragment>
 #include <envmap_pars_fragment>
 #include <envmap_physical_pars_fragment>
@@ -79,8 +77,8 @@ varying vec2 vUv;
 varying vec3 vPosition;
 varying vec3 vNormal;
 varying vec3 vGlassWorldPos;
-varying vec3 vReflect;
-varying vec3 vRefract;
+varying vec3 vGlassReflect;
+varying vec3 vGlassRefract;
 varying float vWaveHeight;
 varying vec3 vWaveNormal;
 
@@ -178,7 +176,7 @@ void main() {
   
   // Reflection
   #ifdef ENVMAP_TYPE_CUBE
-  vec3 reflectionColor = textureCube(envMap, vReflect).rgb * envMapIntensity;
+  vec3 reflectionColor = textureCube(envMap, vGlassReflect).rgb * envMapIntensity;
   
   // Add slight blur to reflection for water effect
   vec3 blurredReflection = reflectionColor;
@@ -188,7 +186,7 @@ void main() {
       0.0,
       cos(float(i) * 2.0) * 0.01
     );
-    blurredReflection += textureCube(envMap, vReflect + offset).rgb * envMapIntensity;
+    blurredReflection += textureCube(envMap, vGlassReflect + offset).rgb * envMapIntensity;
   }
   blurredReflection /= 5.0;
   reflectionColor = mix(reflectionColor, blurredReflection, uLiquidEffect);
@@ -203,7 +201,7 @@ void main() {
     float waterIOR = 1.33 + vWaveHeight * 0.1;
     refractionColor = chromaticRefraction(-viewDirection, worldNormal, waterIOR, uChromaticAberration * 1.5);
   } else {
-    refractionColor = textureCube(envMap, vRefract).rgb;
+    refractionColor = textureCube(envMap, vGlassRefract).rgb;
   }
   refractionColor *= envMapIntensity;
   #else

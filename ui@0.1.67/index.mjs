@@ -38,7 +38,7 @@ import {
   time,
   toggleSmartComp,
   withClickOutsideClosed
-} from "./chunk-ZBIDHXCS.mjs";
+} from "./chunk-HYEX4BH3.mjs";
 import "./chunk-425BLYMY.mjs";
 import "./chunk-AGDIGZ2U.mjs";
 import {
@@ -82,7 +82,7 @@ import {
   extractGIF,
   goBack,
   insertCanvasAsImage
-} from "./chunk-CXHNEXBG.mjs";
+} from "./chunk-JMT7D3IO.mjs";
 import "./chunk-S4WKK42J.mjs";
 import "./chunk-VQME7MQ6.mjs";
 import "./chunk-2GSAXM7N.mjs";
@@ -144,7 +144,7 @@ import {
 import {
   ChangeButton3,
   ChangeColorButton
-} from "./chunk-UKZZ5I5H.mjs";
+} from "./chunk-3QWO5E35.mjs";
 import "./chunk-KPQOWF3S.mjs";
 import {
   TextAnimation
@@ -177,7 +177,7 @@ import "./chunk-QNYMEATR.mjs";
 import {
   AddToCanvas,
   updateTheme
-} from "./chunk-2W5BXVNO.mjs";
+} from "./chunk-HOW76L56.mjs";
 import {
   CurrentPreset,
   HideBanner,
@@ -185,29 +185,29 @@ import {
   UrlInput,
   togglePreset,
   toggleUrl
-} from "./chunk-WA2FVQ4C.mjs";
+} from "./chunk-ZECKC5U3.mjs";
 import "./chunk-2ZZ6H7J7.mjs";
-import "./chunk-NMAEIHHK.mjs";
+import "./chunk-ARSDDTMD.mjs";
 import {
   ShaderGradientStatelessCanvas
-} from "./chunk-RXQZGORD.mjs";
+} from "./chunk-ZOJ7WNRH.mjs";
 import {
   ShaderGradientStateless
-} from "./chunk-5Z23LGUX.mjs";
-import "./chunk-AC26G5X7.mjs";
-import "./chunk-3MYVNFL4.mjs";
-import "./chunk-YPWSNBCZ.mjs";
-import "./chunk-3ZY7NIVZ.mjs";
+} from "./chunk-RLGGQOCU.mjs";
+import "./chunk-L6Q277L3.mjs";
+import "./chunk-5SUADGB4.mjs";
+import "./chunk-YLNSA7DU.mjs";
+import "./chunk-CO3MEUB5.mjs";
 import {
   useQueryState,
   useURLQueryState
-} from "./chunk-TKWHTR7M.mjs";
+} from "./chunk-OKZN4N32.mjs";
 import {
   updateGradientState
-} from "./chunk-U7YPQGGP.mjs";
+} from "./chunk-5XN22P3C.mjs";
 import {
   PRESETS
-} from "./chunk-DEYCORGP.mjs";
+} from "./chunk-H5LI6TCQ.mjs";
 import {
   useBillingInterval,
   useBillingIntervalStore,

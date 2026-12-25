@@ -1,7 +1,7 @@
 import {
   fragment_default,
   vertex_default
-} from "../../../chunk-25WPDN62.mjs";
+} from "../../../chunk-INGHX2RC.mjs";
 import "../../../chunk-5BEQP2BQ.mjs";
 export {
   fragment_default as fragment,

@@ -24,8 +24,6 @@ varying vec2 vUv;
 varying vec3 vPosition;
 varying vec3 vNormal;
 varying vec3 vGlassWorldPos;
-varying vec3 vGlassReflect;
-varying vec3 vGlassRefract;
 varying float vWaveHeight;
 varying vec3 vWaveNormal;
 
@@ -200,20 +198,9 @@ void main() {
   vViewPosition = -mvPosition.xyz;
   vPosition = transformed;
   
-  // Calculate world position for refraction
+  // Calculate world position
   vec4 worldPosition = modelMatrix * vec4(transformed, 1.0);
   vGlassWorldPos = worldPosition.xyz;
-  
-  // Calculate reflection and refraction vectors with wave normal
-  vec3 worldNormal = normalize(mat3(modelMatrix) * blendedNormal);
-  vec3 viewVector = normalize(cameraPosition - worldPosition.xyz);
-  
-  // Reflection vector
-  vGlassReflect = reflect(-viewVector, worldNormal);
-  
-  // Refraction vector with varying IOR for water effect
-  float ior = 1.33 + sin(time + position.x * 2.0) * 0.1; // Water IOR ~1.33
-  vGlassRefract = refract(-viewVector, worldNormal, 1.0 / ior);
   
   #include <fog_vertex>
   #include <shadowmap_vertex>

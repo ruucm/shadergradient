@@ -32,8 +32,9 @@ const apps = [
 export default defineConfig({
   testDir: './tests/browser',
   workers: 1,
-  timeout: 60000,
-  expect: { timeout: 15000 },
+  // CI renders in software, where a single screenshot can take half a minute
+  timeout: 300000,
+  expect: { timeout: 60000 },
   reporter: 'list',
   use: {
     browserName: 'chromium',

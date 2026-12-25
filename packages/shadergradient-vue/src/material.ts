@@ -60,12 +60,6 @@ export function createMaterial(props: ResolvedGradientProps) {
 }
 
 function compatibleShader(source: string) {
-  if (source.includes('linearToRelativeLuminance(')) {
-    source = `float shaderGradientLuminance(vec3 color) { return dot(color, vec3(0.2126, 0.7152, 0.0722)); }\n${source.replaceAll(
-      'linearToRelativeLuminance(',
-      'shaderGradientLuminance('
-    )}`
-  }
   // three.js 0.187 dropped this chunk: its environment maps no longer need it
   if (!('cube_uv_reflection_fragment' in ShaderChunk)) {
     source = source.replace('#include <cube_uv_reflection_fragment>', '')

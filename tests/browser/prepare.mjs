@@ -23,8 +23,8 @@ for (const name of ['example-vite-vue', 'example-nuxtjs']) {
     '--dir',
     'packages/shadergradient-vue',
     'pack',
-    '--pack-destination',
-    directory,
+    '--out',
+    resolve(directory, 'shadergradient-vue.tgz'),
   ])
   run(['--dir', directory, 'install', '--no-frozen-lockfile'])
   for (const file of ['index.js', 'index.d.ts']) {

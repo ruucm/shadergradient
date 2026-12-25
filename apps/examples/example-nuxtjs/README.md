@@ -12,7 +12,7 @@ From the repository root:
 ```sh
 pnpm install
 pnpm --filter @shadergradient/vue build
-pnpm --dir packages/shadergradient-vue pack --pack-destination "$PWD/apps/examples/example-nuxtjs"
+pnpm --dir packages/shadergradient-vue pack --out "$PWD/apps/examples/example-nuxtjs/shadergradient-vue.tgz"
 cd apps/examples/example-nuxtjs
 pnpm install
 pnpm dev

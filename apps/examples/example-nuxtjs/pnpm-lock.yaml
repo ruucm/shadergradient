@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@shadergradient/vue':
-        specifier: file:shadergradient-vue-0.1.0.tgz
-        version: file:shadergradient-vue-0.1.0.tgz(@tresjs/core@5.9.0(three@0.186.0)(vue@3.5.43(typescript@5.9.3)))(three@0.186.0)(vue@3.5.43(typescript@5.9.3))
+        specifier: file:shadergradient-vue.tgz
+        version: file:shadergradient-vue.tgz(@tresjs/core@5.9.0(three@0.186.0)(vue@3.5.43(typescript@5.9.3)))(three@0.186.0)(vue@3.5.43(typescript@5.9.3))
       '@tresjs/core':
         specifier: ^5.9.0
         version: 5.9.0(three@0.186.0)(vue@3.5.43(typescript@5.9.3))
@@ -988,8 +988,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@shadergradient/vue@file:shadergradient-vue-0.1.0.tgz':
-    resolution: {integrity: sha512-gMPA8LNFpencYyDhoB6irj2AIKwYO/6mZ4wVbOD50B8r1+5ylH1nyvkls4cKr2yQWzkcKyO2qksFx4dIUSREiQ==, tarball: file:shadergradient-vue-0.1.0.tgz}
+  '@shadergradient/vue@file:shadergradient-vue.tgz':
+    resolution: {integrity: sha512-gMPA8LNFpencYyDhoB6irj2AIKwYO/6mZ4wVbOD50B8r1+5ylH1nyvkls4cKr2yQWzkcKyO2qksFx4dIUSREiQ==, tarball: file:shadergradient-vue.tgz}
     version: 0.1.0
     peerDependencies:
       '@tresjs/core': ^5.0.0
@@ -5255,7 +5255,7 @@ snapshots:
   '@rollup/rollup-win32-x64-msvc@4.63.4':
     optional: true
 
-  '@shadergradient/vue@file:shadergradient-vue-0.1.0.tgz(@tresjs/core@5.9.0(three@0.186.0)(vue@3.5.43(typescript@5.9.3)))(three@0.186.0)(vue@3.5.43(typescript@5.9.3))':
+  '@shadergradient/vue@file:shadergradient-vue.tgz(@tresjs/core@5.9.0(three@0.186.0)(vue@3.5.43(typescript@5.9.3)))(three@0.186.0)(vue@3.5.43(typescript@5.9.3))':
     dependencies:
       '@tresjs/core': 5.9.0(three@0.186.0)(vue@3.5.43(typescript@5.9.3))
       camera-controls: 2.9.0(three@0.186.0)

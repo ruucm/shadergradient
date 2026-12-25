@@ -15,7 +15,7 @@
     "lint": "eslint . --max-warnings 0"
   },
   "dependencies": {
-    "@shadergradient/vue": "file:shadergradient-vue-0.1.0.tgz",
+    "@shadergradient/vue": "file:shadergradient-vue.tgz",
     "@tresjs/core": "^5.9.0",
     "nuxt": "^4.5.2",
     "three": "^0.186.0",

@@ -258,6 +258,8 @@ void main() {
   #include <emissivemap_fragment>
   #include <lights_physical_fragment>
   #include <lights_fragment_begin>
+  // three.js 0.188 starts with ambient light reflected here, which washes out the colors
+  radiance = vec3(0.0);
   #include <lights_fragment_maps>
   #include <lights_fragment_end>
   #include <aomap_fragment>

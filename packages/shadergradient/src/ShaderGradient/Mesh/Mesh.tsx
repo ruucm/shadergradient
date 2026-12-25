@@ -3,7 +3,7 @@ import { MeshT } from '@/types'
 import { Materials } from './Materials'
 import * as shaders from '@/shaders'
 
-import { dToRArr, colorToRgb } from '@/utils'
+import { dToRArr, colorToRgb, formatColor } from '@/utils'
 import { debug } from '@/utils/debug'
 
 export function Mesh({
@@ -56,9 +56,9 @@ export function Mesh({
   const glassUniforms =
     shader === 'glass'
       ? {
-          uColor1: colorToRgb(color1),
-          uColor2: colorToRgb(color2),
-          uColor3: colorToRgb(color3),
+          uColor1: toUniformColor(color1),
+          uColor2: toUniformColor(color2),
+          uColor3: toUniformColor(color3),
           uTransparency: 0.1,
           uRefraction: 1.5,
           uChromaticAberration: 0.1,
@@ -71,7 +71,6 @@ export function Mesh({
           uFlowDirection: { x: 1.0, y: 0.5 },
           uLiquidEffect: 0.5,
           uFoamIntensity: 0.3,
-          envMapIntensity: 1.0,
         }
       : {}
 
@@ -105,4 +104,14 @@ export function Mesh({
       />
     </mesh>
   )
+}
+
+// shaders expect color channels from 0 to 1
+function toUniformColor(color: string) {
+  const rgb = colorToRgb(color)
+  return {
+    r: formatColor(rgb?.r),
+    g: formatColor(rgb?.g),
+    b: formatColor(rgb?.b),
+  }
 }

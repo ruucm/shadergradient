@@ -146,6 +146,7 @@ export const ShaderGradientCanvas = defineComponent({
                   toneMapping: NoToneMapping,
                   alpha: true,
                   clearAlpha: 0,
+                  premultipliedAlpha: true,
                   antialias: true,
                   enableProvideBridge: true,
                   preserveDrawingBuffer: props.preserveDrawingBuffer,

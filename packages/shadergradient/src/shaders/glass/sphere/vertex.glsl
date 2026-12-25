@@ -24,8 +24,6 @@ varying vec2 vUv;
 varying vec3 vPosition;
 varying vec3 vNormal;
 varying vec3 vGlassWorldPos;
-varying vec3 vGlassReflect;
-varying vec3 vGlassRefract;
 varying float vDistortion;
 
 uniform float uTime;
@@ -173,21 +171,9 @@ void main() {
   vViewPosition = -mvPosition.xyz;
   vPosition = transformed;
   
-  // Calculate world position for refraction
+  // Calculate world position
   vec4 worldPosition = modelMatrix * vec4(transformed, 1.0);
   vGlassWorldPos = worldPosition.xyz;
-  
-  // Calculate reflection and refraction vectors
-  vec3 worldNormal = normalize(mat3(modelMatrix) * normal);
-  vec3 viewVector = normalize(cameraPosition - worldPosition.xyz);
-  
-  // Reflection vector
-  vGlassReflect = reflect(-viewVector, worldNormal);
-  
-  // Refraction vector with index of refraction for glass (1.5)
-  // For sphere, adjust IOR based on curvature
-  float ior = 1.5 + sin(theta * 2.0 + time) * 0.1;
-  vGlassRefract = refract(-viewVector, worldNormal, 1.0 / ior);
   
   #include <fog_vertex>
   #include <shadowmap_vertex>

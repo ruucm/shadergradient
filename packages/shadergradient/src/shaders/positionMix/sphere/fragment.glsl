@@ -76,6 +76,13 @@ varying vec3 color1;
 varying vec3 color2;
 varying vec3 color3;
 varying float distanceToCenter;
+
+// for npm package, need to add this manually
+float linearToRelativeLuminance2( const in vec3 color ) {
+    vec3 weights = vec3( 0.2126, 0.7152, 0.0722 );
+    return dot( weights, color.rgb );
+}
+
 void main() {
   //-------- basic gradient ------------
   vec3 color1 = vec3(uC1r, uC1g, uC1b);
@@ -115,6 +122,8 @@ void main() {
 // #include <transmissionmap_fragment>
 #include <lights_physical_fragment>
 #include <lights_fragment_begin>
+  // three.js 0.188 starts with ambient light reflected here, which washes out the colors
+  radiance = vec3(0.0);
 #include <lights_fragment_maps>
 #include <lights_fragment_end>
 #include <aomap_fragment>
@@ -125,8 +134,8 @@ void main() {
 #ifdef TRANSMISSION
   diffuseColor.a *=
       mix(saturate(1. - totalTransmission +
-                   linearToRelativeLuminance(reflectedLight.directSpecular +
-                                             reflectedLight.indirectSpecular)),
+                   linearToRelativeLuminance2(reflectedLight.directSpecular +
+                                              reflectedLight.indirectSpecular)),
           1.0, metalness);
 #endif
   gl_FragColor = vec4(outgoingLight, diffuseColor.a);

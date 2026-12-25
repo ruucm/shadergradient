@@ -110,7 +110,6 @@ test('every shader and geometry compiles with environment lighting', async ({
   page,
 }, info) => {
   test.skip(info.project.name !== 'vue-library')
-  test.setTimeout(180000)
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   page.on('console', (message) => {
@@ -149,13 +148,47 @@ test('every shader and geometry compiles with environment lighting', async ({
       expect(errors, `${shader}/${type}`).toEqual([])
     }
   }
+  // glass, drawn last, shows the environment
+  const environment = await canvas.screenshot()
+  await update(page, { lightType: '3d' })
+  await expect
+    .poll(async () => (await canvas.screenshot()).equals(environment))
+    .toBe(false)
+})
+
+test('colors do not depend on the three.js version', async ({ page }, info) => {
+  test.skip(info.project.name !== 'vue-library')
+  await page.goto('/coverage.html')
+  const canvas = page.locator('canvas').first()
+  await expect(canvas).toBeVisible()
+  // distance from the average color that the halo preset has with three.js 0.186
+  await expect
+    .poll(async () => {
+      const { data } = PNG.sync.read(await canvas.screenshot())
+      const total = [0, 0, 0]
+      for (let offset = 0; offset < data.length; offset += 4)
+        for (const channel of [0, 1, 2])
+          total[channel] += data[offset + channel]
+      return Math.max(
+        ...[217, 144, 97].map((expected, channel) =>
+          Math.abs(total[channel] / (data.length / 4) - expected)
+        )
+      )
+    })
+    .toBeLessThan(10)
+  // otherwise transparent colors are drawn too dark
+  expect(
+    await canvas.evaluate(
+      (element: HTMLCanvasElement) =>
+        element.getContext('webgl2')?.getContextAttributes()?.premultipliedAlpha
+    )
+  ).toBe(true)
 })
 
 test('shader geometry matrix, query, camera, multiple canvases and disposal', async ({
   page,
 }, info) => {
   test.skip(info.project.name !== 'vue-library')
-  test.setTimeout(180000)
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   page.on('console', (message) => {

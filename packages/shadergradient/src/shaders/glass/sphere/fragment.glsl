@@ -75,9 +75,16 @@ varying vec2 vUv;
 varying vec3 vPosition;
 varying vec3 vNormal;
 varying vec3 vGlassWorldPos;
-varying vec3 vGlassReflect;
-varying vec3 vGlassRefract;
 varying float vDistortion;
+
+// Read the environment in a view space direction. three.js hands it to this material
+// prefiltered by roughness, never as a plain cube map, so use its own lookup:
+// reflecting a direction around itself gives the same direction.
+#ifdef USE_ENVMAP
+vec3 environmentColor(vec3 direction) {
+  return getIBLRadiance(direction, direction, roughness);
+}
+#endif
 
 // Fresnel calculation
 float fresnel(vec3 viewDirection, vec3 normal, float power) {
@@ -90,11 +97,11 @@ vec3 chromaticRefraction(vec3 viewDirection, vec3 normal, float ior, float chrom
   vec3 refractedG = refract(viewDirection, normal, 1.0 / ior);
   vec3 refractedB = refract(viewDirection, normal, 1.0 / (ior + chromaticStrength));
   
-  #ifdef ENVMAP_TYPE_CUBE
+  #ifdef USE_ENVMAP
   return vec3(
-    textureCube(envMap, refractedR).r,
-    textureCube(envMap, refractedG).g,
-    textureCube(envMap, refractedB).b
+    environmentColor(refractedR).r,
+    environmentColor(refractedG).g,
+    environmentColor(refractedB).b
   );
   #else
   return vec3(0.5);
@@ -150,22 +157,22 @@ void main() {
   gradientColor += vec3(causticsValue * 0.1);
   
   // Reflection
-  #ifdef ENVMAP_TYPE_CUBE
-  vec3 reflectionColor = textureCube(envMap, vGlassReflect).rgb * envMapIntensity;
+  #ifdef USE_ENVMAP
+  vec3 reflected = reflect(-viewDirection, worldNormal);
+  vec3 reflectionColor = environmentColor(reflected);
   #else
   vec3 reflectionColor = vec3(0.5);
   #endif
   
   // Refraction with chromatic aberration (enhanced for sphere)
   vec3 refractionColor;
-  #ifdef ENVMAP_TYPE_CUBE
+  #ifdef USE_ENVMAP
   if (uChromaticAberration > 0.0) {
     float chromaticIntensity = uChromaticAberration * (1.0 + vDistortion * 0.5);
     refractionColor = chromaticRefraction(-viewDirection, worldNormal, uRefraction, chromaticIntensity);
   } else {
-    refractionColor = textureCube(envMap, vGlassRefract).rgb;
+    refractionColor = environmentColor(refract(-viewDirection, worldNormal, 1.0 / uRefraction));
   }
-  refractionColor *= envMapIntensity;
   #else
   refractionColor = vec3(0.3);
   #endif

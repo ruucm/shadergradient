@@ -77,10 +77,17 @@ varying vec2 vUv;
 varying vec3 vPosition;
 varying vec3 vNormal;
 varying vec3 vGlassWorldPos;
-varying vec3 vGlassReflect;
-varying vec3 vGlassRefract;
 varying float vWaveHeight;
 varying vec3 vWaveNormal;
+
+// Read the environment in a view space direction. three.js hands it to this material
+// prefiltered by roughness, never as a plain cube map, so use its own lookup:
+// reflecting a direction around itself gives the same direction.
+#ifdef USE_ENVMAP
+vec3 environmentColor(vec3 direction) {
+  return getIBLRadiance(direction, direction, roughness);
+}
+#endif
 
 // Fresnel calculation
 float fresnel(vec3 viewDirection, vec3 normal, float power) {
@@ -93,16 +100,16 @@ vec3 chromaticRefraction(vec3 viewDirection, vec3 normal, float ior, float chrom
   vec3 refractedG = refract(viewDirection, normal, 1.0 / ior);
   vec3 refractedB = refract(viewDirection, normal, 1.0 / (ior + chromaticStrength));
   
-  #ifdef ENVMAP_TYPE_CUBE
+  #ifdef USE_ENVMAP
   vec3 result = vec3(
-    textureCube(envMap, refractedR).r,
-    textureCube(envMap, refractedG).g,
-    textureCube(envMap, refractedB).b
+    environmentColor(refractedR).r,
+    environmentColor(refractedG).g,
+    environmentColor(refractedB).b
   );
   
   // Add distortion based on wave height
   float distortion = vWaveHeight * 0.1;
-  result = mix(result, textureCube(envMap, refractedG + vec3(distortion)).rgb, 0.3);
+  result = mix(result, environmentColor(normalize(refractedG + vec3(distortion))), 0.3);
   #else
   vec3 result = vec3(0.5);
   #endif
@@ -175,8 +182,11 @@ void main() {
   gradientColor = mix(gradientColor, foamColor, foamAmount);
   
   // Reflection
-  #ifdef ENVMAP_TYPE_CUBE
-  vec3 reflectionColor = textureCube(envMap, vGlassReflect).rgb * envMapIntensity;
+  #ifdef USE_ENVMAP
+  // unlike vWaveNormal, vNormal is in view space
+  vec3 surfaceNormal = normalize(vNormal);
+  vec3 reflected = reflect(-viewDirection, surfaceNormal);
+  vec3 reflectionColor = environmentColor(reflected);
   
   // Add slight blur to reflection for water effect
   vec3 blurredReflection = reflectionColor;
@@ -186,7 +196,7 @@ void main() {
       0.0,
       cos(float(i) * 2.0) * 0.01
     );
-    blurredReflection += textureCube(envMap, vGlassReflect + offset).rgb * envMapIntensity;
+    blurredReflection += environmentColor(normalize(reflected + offset));
   }
   blurredReflection /= 5.0;
   reflectionColor = mix(reflectionColor, blurredReflection, uLiquidEffect);
@@ -196,14 +206,13 @@ void main() {
   
   // Refraction with chromatic aberration (stronger for water)
   vec3 refractionColor;
-  #ifdef ENVMAP_TYPE_CUBE
+  #ifdef USE_ENVMAP
   if (uChromaticAberration > 0.0) {
     float waterIOR = 1.33 + vWaveHeight * 0.1;
-    refractionColor = chromaticRefraction(-viewDirection, worldNormal, waterIOR, uChromaticAberration * 1.5);
+    refractionColor = chromaticRefraction(-viewDirection, surfaceNormal, waterIOR, uChromaticAberration * 1.5);
   } else {
-    refractionColor = textureCube(envMap, vGlassRefract).rgb;
+    refractionColor = environmentColor(refract(-viewDirection, surfaceNormal, 1.0 / uRefraction));
   }
-  refractionColor *= envMapIntensity;
   #else
   refractionColor = vec3(0.3);
   #endif

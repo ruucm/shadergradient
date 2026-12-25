@@ -1,5 +1,14 @@
 # example-nextjs-dev
 
+## 0.1.70
+
+### Patch Changes
+
+- Updated dependencies [e64e1ed]
+- Updated dependencies [c3efa5c]
+- Updated dependencies [e64e1ed]
+  - @shadergradient/react@2.4.25
+
 ## 0.1.69
 
 ### Patch Changes
